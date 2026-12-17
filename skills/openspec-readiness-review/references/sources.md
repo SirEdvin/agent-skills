@@ -12,6 +12,8 @@ project. These observations do not guarantee every older CLI or custom schema wo
 
 ## Upstream contracts
 
+- OpenSpec 1.14.3 [telemetry](https://github.com/Fission-AI/OpenSpec/blob/c794978f4f8845ce59693373c9dd882ee776588c/src/telemetry/index.ts) and [completion tip](https://github.com/Fission-AI/OpenSpec/blob/c794978f4f8845ce59693373c9dd882ee776588c/src/core/completion-tip.ts): process-level controls and persistent client state.
+
 - [OpenSpec default schema](https://github.com/Fission-AI/OpenSpec/blob/c794978f4f8845ce59693373c9dd882ee776588c/schemas/spec-driven/schema.yaml): artifact roles, behavior specs, deltas, intentional spec omission, conditional design, task verification and dependency ordering.
 - [OpenSpec verification skill](https://github.com/Fission-AI/OpenSpec/blob/c794978f4f8845ce59693373c9dd882ee776588c/skills/openspec-verify-change/SKILL.md): schema-aware discovery, resolved roots, task tracking and distinction between not applicable and not verified. Its purpose is post-implementation; this package does not copy its completion checks into pre-implementation review.
 - [OpenSpec supported tools](https://github.com/Fission-AI/OpenSpec/blob/c794978f4f8845ce59693373c9dd882ee776588c/docs/supported-tools.md): Hermes skills-only delivery and workflow-dependent generated skill names. Its external_dirs setup advice must be checked against the installed Hermes version rather than repeated as universal.

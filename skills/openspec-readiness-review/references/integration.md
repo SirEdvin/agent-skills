@@ -6,6 +6,13 @@ The command surface below was checked with OpenSpec **1.14.3**. Use the installe
 CLI's help and schema; do not silently upgrade to get a newer feature. A CLI failure
 is evidence about discovery, not permission to initialize or modify the project.
 
+Project read-only does not imply a side-effect-free client. For OpenSpec 1.14.3,
+set `OPENSPEC_TELEMETRY=0` and `OPENSPEC_NO_COMPLETIONS=1` in each child process.
+JSON can defer a first-run notice but does not opt out after notice; interactive
+completion tips may persist user state. Never change global settings for a review.
+If effects outside the project are forbidden, inspect files only unless the CLI
+runs with verified filesystem and network isolation. Record any discovery gaps.
+
 From the selected project, run `openspec --version`, `openspec list --json`, then
 `openspec context --json`. When the user selects a registered standalone store,
 first inspect `openspec store list --json`, preserve its exact ID, and append

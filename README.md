@@ -21,10 +21,10 @@ Domain-specific material belongs in the matching specialist library:
 
 | Package | Use when |
 | --- | --- |
-| [bounded-evidence-review](skills/bounded-evidence-review/SKILL.md) | Inspecting large structured evidence with count, nested-value and byte boundaries. |
-| [lifecycle-safe-verification](skills/lifecycle-safe-verification/SKILL.md) | Verifying state and durable artifacts across workspace-removing lifecycle transitions. |
+| [bounded-evidence-review](skills/bounded-evidence-review/SKILL.md) | Bounding JSON evidence and tool histories, or verifying input roots before parallel reads. |
+| [lifecycle-safe-verification](skills/lifecycle-safe-verification/SKILL.md) | Planning deadline-safe handoffs, isolating alternate Git indexes and verifying durable artifacts across teardown. |
 | [openspec-readiness-review](skills/openspec-readiness-review/SKILL.md) | Reviewing intent, acceptance, feasibility and work coverage before implementing an OpenSpec change. |
-| [owned-process-recovery](skills/owned-process-recovery/SKILL.md) | Diagnosing stuck jobs and verifying process ownership before an authorized stop or retry. |
+| [owned-process-recovery](skills/owned-process-recovery/SKILL.md) | Diagnosing stalls or checking ownership before shutdown or retry, even for healthy test servers. |
 
 ## Layout
 
@@ -81,7 +81,8 @@ must be installed from a repository package path, not a raw `SKILL.md` URL.
 Local package discovery and synthetic fixtures are tested without installing skills.
 Remote default-branch inspection and installation are not certified before merge.
 
-Run package fixtures separately from the repository validator:
+CI also runs the package fixtures separately from the structural validator. To
+reproduce those steps from a trusted checkout after the setup below:
 
 ```sh
 .venv/bin/python -m unittest discover -s skills/bounded-evidence-review/scripts -p 'test_*.py' -v
@@ -89,7 +90,10 @@ Run package fixtures separately from the repository validator:
 .venv/bin/python -m unittest discover -s skills/owned-process-recovery/scripts -p 'test_*.py' -v
 ```
 
-The OpenSpec package has a separate [agent evaluation protocol](skills/openspec-readiness-review/references/evaluation.md)
+The repository tests check that the README catalog matches a nonempty library and
+that the OpenSpec inputs and expectations have unique, matching IDs with no
+answer labels in the worker inputs. The OpenSpec package has a separate
+[agent evaluation protocol](skills/openspec-readiness-review/references/evaluation.md)
 and synthetic input/expectation pairs. These require semantic review by an agent and
 an evaluator; neither the structural validator nor CI runs that evaluation. The
 package is advisory and does not install OpenSpec, implement changes or grant approval.
@@ -117,7 +121,7 @@ package directory using pinned [skills-ref](https://pypi.org/project/skills-ref/
 and additional package-boundary checks. It rejects incomplete packages instead
 of treating them as an empty repository. CI tests Python 3.12 and 3.14.
 
-Checks cover frontmatter, naming, raw string metadata, symlinks, alternate
+Structural validator checks cover frontmatter, naming, raw string metadata, symlinks, alternate
 entrypoints, and package-local CommonMark links in Markdown files. They do not
 execute skill scripts, test domain APIs, fetch external URLs, inspect raw HTML
 or inline-code paths, validate anchor names, or perform a security audit.

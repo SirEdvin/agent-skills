@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -83,10 +84,14 @@ class GitEnvironmentTests(unittest.TestCase):
         self.assertFalse(set(SELECTORS) & child.keys())
         self.assertEqual(child["FIXTURE_UNRELATED"], "keep")
 
-    @unittest.skipUnless(shutil.which("sh"), "POSIX shell is required for shell fixture")
-    def test_documented_subshell_does_not_export_into_parent(self):
+    def documented_block(self):
         reference = Path(__file__).resolve().parents[1] / "references/git-verification-environment.md"
         block = reference.read_text(encoding="utf-8").split("```sh\n", 1)[1].split("```", 1)[0]
+        return block.strip()
+
+    @unittest.skipUnless(shutil.which("sh"), "POSIX shell is required for shell fixture")
+    def test_documented_subshell_does_not_export_into_parent(self):
+        block = self.documented_block()
         shell = 'repo="$1"; index="$2"\n' + block + '\n' + (
             'test "${GIT_INDEX_FILE+x}" != x || exit 9\n'
             'git -C "$repo" diff --cached --exit-code HEAD\n'
@@ -101,6 +106,52 @@ class GitEnvironmentTests(unittest.TestCase):
             self.git(self.repo, "rev-parse", "--verify", "refs/heads/does-not-exist")
         self.assertNotEqual(caught.exception.returncode, 0)
         self.assert_ordinary_unchanged()
+
+    def test_lifecycle_ignores_unrelated_staged_checkout(self):
+        (self.control / "pending").write_text("unrelated")
+        self.git(self.control, "add", "pending")
+
+        def snapshot():
+            return (self.git(self.control, "rev-parse", "HEAD"),
+                    self.git(self.control, "diff", "--cached"),
+                    self.git(self.control, "worktree", "list", "--porcelain"),
+                    (self.control / ".git/index").read_bytes(),
+                    (self.control / "pending").read_bytes())
+
+        before = snapshot()
+        env = dict(self.env, GIT_DIR=str(self.control / ".git"), GIT_WORK_TREE=str(self.control))
+        subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("test_lifecycle.py")),
+                        "LifecycleTests.test_readback_survives_worktree_removal"],
+                       cwd=self.root, env=env, check=True, capture_output=True)
+        self.assertEqual(snapshot(), before)
+
+    @unittest.skipUnless(shutil.which("sh"), "POSIX shell required")
+    def test_documented_block_refuses_existing_index_and_dangling_link(self):
+        (self.repo / "pending").write_text("unrelated")
+        self.git(self.repo, "add", "pending")
+        ordinary = self.repo / ".git/index"
+        before = ordinary.read_bytes()
+        self.index.symlink_to(self.root / "missing")
+        for path in (ordinary, self.index):
+            with self.subTest(path=path):
+                result = subprocess.run(["sh", "-c", self.documented_block()], cwd=self.root,
+                                        env=dict(self.env, repo=str(self.repo), index=str(path)),
+                                        capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.index.is_symlink())
+        self.assertEqual(ordinary.read_bytes(), before)
+
+    @unittest.skipUnless(shutil.which("sh"), "POSIX shell required")
+    def test_read_tree_failure_survives_conditional_context(self):
+        empty = self.root / "empty"
+        self.git(self.root, "init", "-q", str(empty))
+        self.git(empty, "commit", "--allow-empty", "-qm", "empty")
+        Path(str(self.index) + ".lock").touch()
+        result = subprocess.run(["sh", "-c", self.documented_block() + " || exit $?"],
+                                cwd=self.root, env=dict(self.env, repo=str(empty), index=str(self.index)),
+                                capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.index.exists())
 
 
 if __name__ == "__main__":

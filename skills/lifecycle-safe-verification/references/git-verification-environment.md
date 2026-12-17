@@ -38,17 +38,25 @@ Do not repair, reset, or clean the checkout based on that observation alone.
 Use only inside an authorized disposable repository. Set `repo` and `index` to
 absolute paths; the new index path must not already be an empty `mktemp` file, because
 Git expects a valid index or an absent path. A file name inside a fresh temporary
-**directory** avoids this issue.
+**directory** avoids this issue. Use a private directory with no concurrent writers:
+the existence check is not an atomic reservation. Explicitly propagate failures even
+when the surrounding shell uses the block as a condition, where `set -e` may not fire.
 
 ```sh
 (
     set -eu
     : "${repo:?Set the disposable repository path}"
     : "${index:?Set an absent private index path}"
+    case "$repo" in /*) ;; *) exit 2 ;; esac
+    case "$index" in /*) ;; *) exit 2 ;; esac
+    if [ -e "$index" ] || [ -L "$index" ]; then
+        printf '%s\n' 'Refusing to overwrite an existing index or link' >&2
+        exit 2
+    fi
     unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
     unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
     export GIT_INDEX_FILE="$index"
-    git -C "$repo" read-tree HEAD
+    git -C "$repo" read-tree HEAD || exit $?
     git -C "$repo" diff --cached --exit-code HEAD
 )
 ```

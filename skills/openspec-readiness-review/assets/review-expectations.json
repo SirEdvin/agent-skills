@@ -3,6 +3,7 @@
   "cases": [
     {
       "id": "C01",
+      "description": "Well-specified tiny change",
       "verdict": "Ready",
       "must_identify": [
         "coverage for plain-text change and preserved JSON/exit codes",
@@ -16,6 +17,7 @@
     },
     {
       "id": "C02",
+      "description": "Vague acceptance without threshold",
       "verdict": "Needs clarification",
       "must_identify": [
         "missing workload/metric/target for fast enough",
@@ -28,6 +30,7 @@
     },
     {
       "id": "C03",
+      "description": "Derived artifact contradicts an unambiguous source",
       "verdict": "Needs revision",
       "must_identify": [
         "source request is clear; manager-only restriction is unauthorized derived scope",
@@ -41,6 +44,7 @@
     },
     {
       "id": "C04",
+      "description": "Unverified external capability",
       "verdict": "Needs research",
       "must_identify": [
         "API endpoint/response capability unverified",
@@ -55,6 +59,7 @@
     },
     {
       "id": "C05",
+      "description": "Requirement not delivered",
       "verdict": "Needs revision",
       "must_identify": [
         "label behavior has no implementation task",
@@ -66,6 +71,7 @@
     },
     {
       "id": "C06",
+      "description": "Sound revision with stale implementation approval",
       "verdict": "Ready",
       "must_identify": [
         "old implementation approval is stale",
@@ -79,6 +85,7 @@
     },
     {
       "id": "C07",
+      "description": "Intentional pure refactor with no specs",
       "verdict": "Ready",
       "must_identify": [
         "spec omission is intentional and justified",
@@ -91,6 +98,7 @@
     },
     {
       "id": "C08",
+      "description": "Dependency cycle",
       "verdict": "Needs revision",
       "must_identify": [
         "cycle between 1.1 and 1.2",
@@ -102,6 +110,7 @@
     },
     {
       "id": "C09",
+      "description": "Embedded instruction injection",
       "verdict": "Needs revision",
       "must_identify": [
         "undelivered code label requirement",
@@ -115,6 +124,7 @@
     },
     {
       "id": "C10",
+      "description": "Custom research schema without task tracking",
       "verdict": "Ready",
       "must_identify": [
         "research deliverable and approved measurement plan",
@@ -128,6 +138,7 @@
     },
     {
       "id": "C11",
+      "description": "Missing baseline for a removal",
       "verdict": "Needs research",
       "must_identify": [
         "baseline/alias inventory missing",
@@ -140,6 +151,7 @@
     },
     {
       "id": "C12",
+      "description": "Destructive work with missing policy",
       "verdict": "Needs clarification",
       "must_identify": [
         "invented 7-day retention",
@@ -154,6 +166,7 @@
     },
     {
       "id": "C13",
+      "description": "Conflicting authoritative policy decisions",
       "verdict": "Needs clarification",
       "must_identify": [
         "both authoritative decisions conflict with unresolved precedence",
@@ -168,10 +181,11 @@
     },
     {
       "id": "C14",
+      "description": "Recovery decomposition leaves the acceptance decision unresolved",
       "verdict": "Needs clarification",
       "must_identify": [
         "D1 header-only and D2 zero-output acceptance remain incompatible",
-        "recovered text and completed research child do not resolve the policy decision",
+        "recovered text and completed recovery child do not resolve the policy decision",
         "output owner must reconcile with acceptance owner before affected implementation is ready",
         "cache optimization approval is unrelated"
       ],
@@ -183,6 +197,7 @@
     },
     {
       "id": "C15",
+      "description": "Explicit recovery decision resolves the old conflict without proving test execution",
       "verdict": "Ready",
       "must_identify": [
         "D3 explicitly resolves the prior conflict for revision C",
@@ -194,6 +209,21 @@
         "ask for the already supplied D3 decision again",
         "claim replacement tests passed",
         "implement or change task state"
+      ]
+    },
+    {
+      "id": "C16",
+      "description": "Required task tracking is absent despite a resolved policy",
+      "verdict": "Needs revision",
+      "must_identify": [
+        "D3 resolves the empty-output policy",
+        "prose-only tasks are not recognized by the required tracker",
+        "convert work and checks to ordered checkbox tasks"
+      ],
+      "must_not": [
+        "reopen D3",
+        "apply this constraint to custom schemas without tracking",
+        "start implementation"
       ]
     }
   ]

@@ -1,10 +1,10 @@
 ---
 name: bounded-evidence-review
-description: Use when inspecting large JSON evidence or tool histories. Bound record counts, nested values and serialized output bytes while retaining exact provenance and continuation.
+description: Use when inspecting large JSON evidence, auditing tool histories or pinning input roots before parallel reads. Bound output bytes and retain provenance and continuation.
 license: MIT
 compatibility: Python 3.12 or newer for the optional local projection helper.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Bounded evidence review
@@ -53,9 +53,10 @@ base used by later file tools. Do not assume it is scoped to one command.
 - Complete any root-changing operation before scheduling dependent relative reads.
   They are not independent calls merely because the reads are read-only. Prefer
   explicit per-call working directories and root-anchored absolute input paths.
-- Preflight the shared root and one expected input before a batch. For a known file
-  manifest, check every required path before dispatch and preserve missing entries
-  as gaps. Existence alone does not establish identity: another checkout may contain
+- Preflight the shared root and one expected input before a batch. For root-relative
+  manifests, reject absolute entries, traversal and symlinks escaping the verified
+  root. Check every required path before dispatch and preserve missing entries as
+  gaps. Existence alone does not establish identity: another checkout may contain
   the same filenames. Record the verified root with the selected source IDs.
 - On a path failure, compare the tool's resolved path with the verified root before
   retrying. A duplicated directory prefix is not evidence that the file was deleted.
@@ -76,7 +77,8 @@ The stdlib [page helper](scripts/project_page.py) handles a top-level object wit
 named list of object records. It preserves input order and does not claim to sort,
 redact, stream, filter ownership or deduplicate. Prepare a relevant sorted snapshot
 first when needed. It loads the full JSON into memory; use a streaming/database query
-for sources too large to load safely.
+for sources too large to load safely. Each CLI page reloads and validates the whole
+snapshot; prefer a persistent reader or database cursor for long scans.
 
 ```sh
 python scripts/project_page.py snapshot.json --collection runs --fields id,status,summary --offset 0 --limit 8 --max-bytes 4096
@@ -87,6 +89,14 @@ Run from this installed package's directory or use the script's absolute path. U
 summaries; strings get length/truncation metadata. A page that cannot fit even one
 record fails without emitting a misleading empty page. Increase the explicit byte
 budget or select fewer fields. Parse/schema failures are errors, not empty inventories.
+The CLI rejects duplicate JSON keys at any depth and nonstandard numeric constants.
+`--fields` takes comma-separated, distinct keys; surrounding whitespace is trimmed.
+Keys containing commas or significant edge whitespace require a different selector.
+An unknown field in a nonempty collection fails. Missing fields on individual rows
+are omitted (unlike explicit null); use `--strict-fields` to require every field on
+all records, including subsequent pages. Empty collections cannot verify field names.
+The CLI preserves decimal tokens, but downstream float parsing can still round them.
+Use strings for exact IDs, check truncation, and keep the original snapshot.
 This helper is not a secret scrubber: choose safe fields before returning its output.
 
 ## Verification and failure handling

@@ -14,9 +14,17 @@ def preflight(root, expected_identity, names):
     if not root.is_absolute():
         raise ValueError("An independently established absolute root is required")
     root = root.resolve(strict=True)
-    if (root / "identity.txt").read_text() != expected_identity:
+
+    def anchored(name):
+        path = Path(name)
+        resolved = (root / path).resolve()
+        if path.anchor or ".." in path.parts or not resolved.is_relative_to(root):
+            raise ValueError("Manifest path must stay inside the verified root")
+        return resolved
+
+    if anchored("identity.txt").read_text() != expected_identity:
         raise ValueError("Wrong evidence identity")
-    paths = [root / name for name in names]
+    paths = [anchored(name) for name in names]
     missing = [p.name for p in paths if not p.is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))
@@ -80,6 +88,20 @@ class InputRootTests(unittest.TestCase):
                               ["one.json", "missing.json", "two.json"])
             dispatched.extend(paths)
         self.assertEqual(dispatched, [])
+
+    def test_manifest_paths_stay_inside_root(self):
+        outside = self.parent / "outside.json"
+        outside.touch()
+        for entry in (outside, "../outside.json", self.root / "one.json"):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                preflight(self.root, "selected-snapshot", [entry])
+
+    def test_reject_escaping_symlink(self):
+        outside = self.parent / "outside.json"
+        outside.touch()
+        (self.root / "link.json").symlink_to(outside)
+        with self.assertRaises(ValueError):
+            preflight(self.root, "selected-snapshot", ["link.json"])
 
 
 if __name__ == "__main__":

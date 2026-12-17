@@ -1,6 +1,7 @@
 """Exercise artifact preservation and removed-cwd recovery in disposable fixtures."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -55,11 +56,20 @@ class LifecycleTests(unittest.TestCase):
             repo.mkdir()
             durable.mkdir()
 
+            # A caller's Git selectors override -C. Never reuse their index or hooks.
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                       GIT_TERMINAL_PROMPT="0")
+
             def git(*args):
                 return subprocess.run(["git", "-C", str(repo), *args],
-                                      check=True, capture_output=True, text=True).stdout
+                                      cwd=root, env=env, check=True,
+                                      capture_output=True, text=True).stdout
 
-            git("init")
+            git("init", "--template=")
+            self.assertEqual(Path(git("rev-parse", "--show-toplevel").strip()).resolve(), repo)
+            self.assertEqual(Path(git("rev-parse", "--absolute-git-dir").strip()).resolve(),
+                             repo / ".git")
             git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                 "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "fixture")
             git("worktree", "add", "--detach", str(work), "HEAD")
@@ -72,14 +82,18 @@ class LifecycleTests(unittest.TestCase):
             self.assertNotIn("worktree " + str(work), git("worktree", "list", "--porcelain"))
             command = [sys.executable, "-c",
                        "import json,pathlib,sys; "
-                       "r=json.loads(pathlib.Path(sys.argv[1]).read_text()); "
-                       "assert r == {'record':'synthetic','expected':'completed'}; "
+                       "r=json.loads(pathlib.Path(sys.argv[1]).read_text())\n"
+                       "if r != {'record':'synthetic','expected':'completed'}: sys.exit(1)\n"
                        "print('durable receipt verified')", str(saved)]
             with self.assertRaises(FileNotFoundError):
                 subprocess.run(command, cwd=work, capture_output=True, check=True)
             result = subprocess.run(command, cwd=durable, capture_output=True,
                                     text=True, check=True)
             self.assertEqual(result.stdout, "durable receipt verified\n")
+            saved.write_text("{}", encoding="utf-8")
+            corrupted = subprocess.run([sys.executable, "-O", *command[1:]], cwd=durable,
+                                       capture_output=True)
+            self.assertNotEqual(corrupted.returncode, 0)
 
 
 if __name__ == "__main__":

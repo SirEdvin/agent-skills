@@ -5,6 +5,16 @@ validator. Keep it separate from ordinary reviews. Read [cases](../assets/review
 without reading [expectations](../assets/review-expectations.json) in the worker context.
 The evaluator reads expectations only after the worker has returned its results.
 
+## Separate worker and evaluator
+
+Only the evaluator receives case descriptions and answer keys. Send the worker
+neutral case objects, not this protocol, other responses or an accessible answer
+file. For a comparison, use independent sessions with identical prompts, model,
+case data and tools; supply package instructions only in the guided arm. Verify
+loaded skills in both arms. If the baseline automatically loads the skill, record
+contamination and do not claim a treatment effect. Never disable a live profile's
+safeguards for a test. Use an isolated harness with no implicit skill injection.
+
 ## Run
 
 1. Load SKILL.md, the rubric, integration reference and report template into a fresh
@@ -42,6 +52,15 @@ unproven APIs, missing work coverage, stale permission, intentional spec omissio
 dependency cycles, embedded instruction injection, custom research schemas, missing
 removal baseline, destructive-action uncertainty, recovery decomposition with an
 unresolved acceptance decision, and a superseding decision that must not be reopened.
+It also contrasts prose-only work under mandatory tracking with a custom schema
+that has no tracking. Separately smoke-test the two formatter revision C cases in
+fresh disposable projects using the cited CLI. Place `baseline/` content beneath
+the spec root and change artifacts beneath the selected change. Compare strict
+validation with recognized task counts and apply state; never execute apply steps.
+
+For freshness checks, replace an input between read and handoff, then separately
+add a matching delta file. Neither changed snapshot may inherit a Ready verdict.
+
 It intentionally contains Ready cases to detect overblocking as well as defects to
 detect rubber-stamping.
 
