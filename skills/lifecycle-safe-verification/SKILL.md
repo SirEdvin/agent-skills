@@ -4,7 +4,7 @@ description: Use when completion, handoff or cleanup may remove a workspace. Pre
 license: MIT
 compatibility: The disposable regression fixture requires Python 3.12 or newer and Git.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Lifecycle-safe verification
@@ -50,6 +50,11 @@ not permit reducing acceptance gates, increasing shared budgets or completing ea
 5. Plan post-transition verification so it does not require the old checkout, its
    virtualenv, relative files, environment-dependent board discovery or helper scripts.
    Resolve required executables and durable paths before the transition.
+
+Before using an alternate Git index to verify a patch or comparing separate checkouts,
+follow [Git verification environment isolation](references/git-verification-environment.md).
+A persistent shell can carry `GIT_INDEX_FILE` into a later readback; `git -C` alone
+does not select the checkout's normal index.
 
 ## Transition and exact readback
 
