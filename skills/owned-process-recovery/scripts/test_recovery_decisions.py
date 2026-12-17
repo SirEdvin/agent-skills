@@ -6,15 +6,18 @@ import unittest
 from recovery_decisions import Identity, assess
 
 
+_OMITTED = object()
+
+
 class RecoveryDecisions(unittest.TestCase):
     def setUp(self):
         self.original = Identity(101, "fixture-boot", 500, "fixture-task-a")
         self.flags = dict(authorized=True, exclusive=True, protected=False,
                           progress=False, wait_only=False)
 
-    def decide(self, observed=None, **overrides):
+    def decide(self, observed=_OMITTED, **overrides):
         flags = self.flags | overrides
-        return assess(self.original, observed or self.original, **flags)
+        return assess(self.original, self.original if observed is _OMITTED else observed, **flags)
 
     def test_verified_scope_only_recommends_review(self):
         self.assertEqual(self.decide(), "review-stop")
@@ -66,7 +69,7 @@ class RecoveryDecisions(unittest.TestCase):
         self.assertEqual(self.decide(progress=True), "observe-existing-job")
 
     def test_missing_process_requires_exit_inspection(self):
-        self.assertEqual(assess(self.original, None, **self.flags),
+        self.assertEqual(self.decide(None),
                          "inspect-exit-and-outputs")
 
     def test_broad_match_includes_synthetic_supervisor(self):

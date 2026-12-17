@@ -39,9 +39,14 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - name: Check dependency consistency
         run: python -m pip check
-      - name: Test validator with valid and invalid synthetic packages
+      - name: Test validator, catalog and OpenSpec corpus consistency
         run: python -m unittest discover -s scripts -p 'test_*.py' -v
-      - name: Validate all packages (empty scaffold is allowed)
+      - name: Validate package structure
         run: python scripts/validate_skills.py
+      - name: Run package regression suites
+        run: |
+          python -m unittest discover -s skills/bounded-evidence-review/scripts -p 'test_*.py' -v
+          python -m unittest discover -s skills/lifecycle-safe-verification/scripts -p 'test_*.py' -v
+          python -m unittest discover -s skills/owned-process-recovery/scripts -p 'test_*.py' -v
       - name: Check whitespace
         run: git diff-tree --check --root HEAD

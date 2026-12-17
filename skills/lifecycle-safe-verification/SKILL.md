@@ -1,10 +1,10 @@
 ---
 name: lifecycle-safe-verification
-description: Use when completion, handoff or cleanup may remove a workspace. Preserve evidence before the transition and verify exact state afterward from a surviving directory.
+description: Use when planning delivery before a deadline, verifying an alternate Git index across checkouts, or preserving evidence across workspace teardown. Verify the exact outcome from a surviving directory.
 license: MIT
 compatibility: The disposable regression fixture requires Python 3.12 or newer and Git.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Lifecycle-safe verification
@@ -12,7 +12,9 @@ metadata:
 ## Trigger and boundaries
 
 Use before a task completion, review handoff, workspace teardown or other authorized
-transition that may delete or relocate the current working directory. This skill does
+transition that may delete or relocate the current working directory. For isolated
+Git verification or deadline planning, use the relevant reference below without
+assuming a workspace transition. This skill does
 not authorize cleanup, lifecycle transitions, status changes, process termination or
 retries. Follow the platform's actual lifecycle contract; not every transition removes
 a worktree, and a successful transition need not stop a worker process.
@@ -79,8 +81,16 @@ does not select the checkout's normal index.
    stop it without authorization.
 5. On error, inspect stderr and which stage failed. A wrapper returning 126 with
    `cd: ... No such file or directory` is not evidence that the target executable needs
-   `chmod`. Retry only the read-only verification from a stable directory. If the record
-   cannot be read, report transition acknowledged but verification incomplete.
+   `chmod`. Retry only the read-only verification from a stable directory. If readback
+   fails, distinguish an explicit acknowledgement (unverified) from an explicit
+   rejection. A timeout without a receipt leaves the outcome **unknown**. Preserve
+   the error and seek authoritative readback; never blindly repeat a mutation.
+
+## Recovery check
+
+If completion times out, the workspace disappears and the record service is down,
+report the outcome as unknown, not successful or rejected. Keep the pre-transition
+receipt and payload inventory outside the workspace. Retry only the read.
 
 ## Disposable regression fixture
 

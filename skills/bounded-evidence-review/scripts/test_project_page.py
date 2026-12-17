@@ -71,6 +71,48 @@ class PageTests(unittest.TestCase):
             self.assertEqual(result.stdout, b"")
             self.assertLess(len(result.stderr), 200)
 
+    def cli(self, raw, fields="id", *options):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "snapshot.json"
+            source.write_text(raw, encoding="utf-8")
+            return subprocess.run([sys.executable, str(Path(__file__).with_name("project_page.py")),
+                                   str(source), "--collection", "runs", "--fields", fields, *options],
+                                  capture_output=True)
+
+    def test_reject_ambiguous_snapshot_even_outside_projection(self):
+        for raw in ('{"runs":[{"id":1}],"runs":[]}',
+                    '{"runs":[{"id":1,"other":{"a":1,"a":2}}]}',
+                    '{"runs":[{"id":1,"other":[NaN]}]}',
+                    '{"runs":[],"other":Infinity}', '{"runs":[],"other":-Infinity}'):
+            with self.subTest(raw=raw):
+                result = self.cli(raw)
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+                self.assertLess(len(result.stderr), 200)
+
+    def test_selectors_and_sparse_records(self):
+        raw = '{"runs":[{"id":1,"status":null},{"id":2}]}'
+        for fields in ("idd", "id, typo", "id, id", "id, "):
+            with self.subTest(fields=fields):
+                self.assertEqual(self.cli(raw, fields).returncode, 2)
+        page = json.loads(self.cli(raw, "id, status").stdout)
+        self.assertIsNone(page["rows"][0]["status"])
+        self.assertNotIn("status", page["rows"][1])
+        self.assertEqual(self.cli(raw, "id,status", "--strict-fields", "--limit", "1").returncode, 2)
+
+    def test_exact_decimal_tokens(self):
+        raw = '{"runs":[{"id":1e-500},{"id":1.0000000000000001},{"id":9007199254740993}]}'
+        page = self.cli(raw).stdout
+        self.assertIn(b'"id":1e-500', page)
+        self.assertIn(b'"id":1.0000000000000001', page)
+        self.assertIn(b'"id":9007199254740993', page)
+
+    def test_size_accounting_with_wide_offsets(self):
+        data = {"runs": [{"id": n} for n in range(102)]}
+        for start in (8, 9, 98, 99, 100, 101):
+            expected = project(data, "runs", ["id"], offset=start, limit=1)
+            actual = project(data, "runs", ["id"], offset=start, limit=4, max_bytes=len(expected))
+            self.assertEqual(actual, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

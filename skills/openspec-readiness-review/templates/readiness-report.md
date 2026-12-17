@@ -60,7 +60,7 @@ Zero findings is a legitimate result. Do not invent suggestions to fill this sec
 - Specification verification: what was established and what remains unverified
 - Business validation: evidence of need/fit, or explicitly unvalidated hypothesis
 - Nonblocking limitations: rationale and risk acceptance source where required
-- Implementation authorization: current | absent | stale | unknown; evidence, actor,
+- Implementation authorization (choose one): current | absent | stale | unknown; evidence, actor,
   permitted action and revision if actually available; this review grants none
 - Freshness: inputs unchanged at completion, or exact changes that invalidate review
 - Writes/actions performed: report only, or explicitly authorized report path

@@ -1,10 +1,10 @@
 ---
 name: owned-process-recovery
-description: Use when a build or tool process appears stuck. Verify ownership and process identity before any authorized stop or retry.
+description: Use when diagnosing stalled jobs or planning any subprocess shutdown or retry, including healthy test servers. Verify ownership and process identity first.
 license: MIT
 compatibility: POSIX process concepts; Linux-specific inspection notes are labelled. Synthetic tests require Python 3.12 or newer and send no signals.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Owned process recovery
@@ -24,6 +24,8 @@ A read-only audit must remain read-only even when it finds an unsafe command.
 2. Keep the original job/session handle, launch receipt, command, working directory,
    log path and exit status. Prefer the platform's supported job-specific inspection
    and cancellation interface; inspect its actual semantics before using it.
+   Restrict access to originals. Redact credentials, tokens and sensitive arguments
+   from shared command lines, log excerpts and recovery reports.
 3. Compare log growth, progress markers, descendants and recent errors. Quiet output,
    cache contention or long dependency resolution alone does not establish a stall.
    Read bounded failure excerpts from a durable log, not an entire build transcript.
@@ -63,7 +65,8 @@ A read-only audit must remain read-only even when it finds an unsafe command.
 3. Read back that exact job and its known descendants. A stop acknowledgement is not
    proof all descendants exited; a failed shell command is not proof which process
    received a signal. Do not infer collateral damage without evidence.
-4. Inspect any partial output or edits before retrying. State the changed hypothesis,
+4. Inspect partial outputs, external side effects and any remaining writers. Confirm
+   the retry is idempotent or has a safe resume point. State the changed hypothesis,
    source revision or environment correction. Reuse logs with distinct attempt names
    and preserve the real command exit status, including nonzero statuses.
 
@@ -75,8 +78,11 @@ reused PIDs, unknown identity, shared/protected targets and mismatched ownership
 They also demonstrate regex matching of a synthetic ancestor command line without
 calling `pkill`, spawning a build or sending signals.
 
+Set `SKILL_ROOT` to this verified package's absolute directory, not the current
+project. Run only the named fixture, without discovering unrelated project tests:
+
 ```sh
-python -m unittest discover -s scripts -p 'test_*.py' -v
+python -B "${SKILL_ROOT:?Set the absolute skill root}/scripts/test_recovery_decisions.py" -v
 ```
 
 The gate consumes already-collected evidence; it does not authenticate that evidence,
