@@ -1,10 +1,10 @@
 ---
 name: lifecycle-safe-verification
-description: Use when planning delivery before a deadline, verifying an alternate Git index across checkouts, or preserving evidence across workspace teardown. Verify the exact outcome from a surviving directory.
+description: Use when planning deadline-safe delivery, verifying human-review routing or alternate Git indexes, or preserving evidence across teardown. Verify the exact outcome from a surviving directory.
 license: MIT
 compatibility: The disposable regression fixture requires Python 3.12 or newer and Git.
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # Lifecycle-safe verification
@@ -27,6 +27,10 @@ to budget for evidence preservation, publication and exact-state readback. This 
 not permit reducing acceptance gates, increasing shared budgets or completing early.
 
 ## Before the transition
+
+For human-only acceptance, follow [review routing](references/review-routing.md)
+before scheduling or handing off. Verify who can claim the next state; a review
+label or omitted reviewer is not proof that automation will wait for a person.
 
 1. Establish exact identity: task/record ID, board or namespace, profile/account,
    repository and expected state. Do not rely on a tool's implicit current task after

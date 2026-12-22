@@ -22,7 +22,7 @@ Domain-specific material belongs in the matching specialist library:
 | Package | Use when |
 | --- | --- |
 | [bounded-evidence-review](skills/bounded-evidence-review/SKILL.md) | Bounding JSON evidence and tool histories, or verifying input roots before parallel reads. |
-| [lifecycle-safe-verification](skills/lifecycle-safe-verification/SKILL.md) | Planning deadline-safe handoffs, isolating alternate Git indexes and verifying durable artifacts across teardown. |
+| [lifecycle-safe-verification](skills/lifecycle-safe-verification/SKILL.md) | Planning deadline-safe handoffs, verifying human-review routing, isolating alternate Git indexes and preserving artifacts across teardown. |
 | [openspec-readiness-review](skills/openspec-readiness-review/SKILL.md) | Reviewing intent, acceptance, feasibility and work coverage before implementing an OpenSpec change. |
 | [owned-process-recovery](skills/owned-process-recovery/SKILL.md) | Diagnosing stalls or checking ownership before shutdown or retry, even for healthy test servers. |
 
