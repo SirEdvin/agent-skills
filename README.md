@@ -22,6 +22,7 @@ Domain-specific material belongs in the matching specialist library:
 | Package | Use when |
 | --- | --- |
 | [bounded-evidence-review](skills/bounded-evidence-review/SKILL.md) | Bounding JSON evidence and tool histories, or verifying input roots before parallel reads. |
+| [intent-discovery](skills/intent-discovery/SKILL.md) | Clarifying a vague or shifting goal without turning exploration into an implementation request. |
 | [lifecycle-safe-verification](skills/lifecycle-safe-verification/SKILL.md) | Planning deadline-safe handoffs, verifying human-review routing, isolating alternate Git indexes and preserving artifacts across teardown. |
 | [openspec-readiness-review](skills/openspec-readiness-review/SKILL.md) | Reviewing intent, acceptance, feasibility and work coverage before implementing an OpenSpec change. |
 | [owned-process-recovery](skills/owned-process-recovery/SKILL.md) | Diagnosing stalls or checking ownership before shutdown or retry, even for healthy test servers. |
@@ -49,7 +50,8 @@ npx --yes skills@1.7.2 add . --list --full-depth
 This listing is tested against the package-bearing feature branch. Default-branch
 remote discovery will not include proposed packages until a maintainer merges them.
 For remote inspection after merge, set `SKILL_NAME` to `bounded-evidence-review`,
-`lifecycle-safe-verification`, `openspec-readiness-review`, or `owned-process-recovery`. Inspect content and license, and choose the intended
+`intent-discovery`, `lifecycle-safe-verification`, `openspec-readiness-review`, or
+`owned-process-recovery`. Inspect content and license, and choose the intended
 agent/profile and installation scope; installation modifies that target.
 The POSIX shell guards below prevent an unset package name from being used.
 
