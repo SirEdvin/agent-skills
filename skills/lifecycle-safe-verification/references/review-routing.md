@@ -2,8 +2,9 @@
 
 ## Trigger and authority
 
-Use when acceptance is reserved for a human, or when work unexpectedly returns to
-automation after a review handoff. This procedure grants no authority to block,
+Use when acceptance or execution-time authorization is reserved for a human, or
+when work unexpectedly returns to automation after a review handoff or hold.
+This procedure grants no authority to block,
 reassign, restart, merge, approve, change routing or relax an acceptance gate.
 An automated technical review may be useful without satisfying human acceptance.
 
@@ -63,6 +64,35 @@ An automated technical review may be useful without satisfying human acceptance.
    Preserve the same task and artifact instead of creating duplicates. A reported
    block is not evidence that an operating-system worker stopped.
 
+## When a human hold becomes automatic recovery
+
+1. Trace the whole route after a block or escalation: recurrence detection,
+   triage, specification rewrite, promotion and a new claim. Correlate distinct
+   run/event IDs and actors; distinguish an automatic rewrite from an operator
+   unblock. A clean worker exit or reset failure counter does not establish that
+   the missing human decision was supplied.
+2. Compare the candidate and decision gate across those transitions. New user
+   feedback, a changed artifact or repaired prerequisite can justify a new run.
+   Rewording an unchanged approval request does not. Keep execution-time consent
+   distinct from permission described in a task; an unattended retry cannot
+   manufacture the attended approval required by a tool's guard.
+3. Before any authorized recovery, compare rewritten acceptance criteria with
+   the last approved specification. Record missing obligations or changed scope
+   as potential drift, not an instruction to silently restore or broaden work.
+   Preserve the tested candidate and remaining decision in a durable receipt.
+4. Do not prescribe another identical block as a guaranteed pause after that
+   route has already requeued the same hold. Verify the platform's supported,
+   authorized card-local hold or operator escalation; otherwise report that a
+   durable pause is unverified. Do not substitute a different status or reason
+   merely to evade recurrence handling, weaken approval guards, change shared
+   routing, complete the card or terminate its worker.
+5. After an authorized hold, read back its exact event, current state and claims.
+   When the contract permits a bounded observation interval, check for subsequent
+   queueing too; record the interval and outcome, not a promise of permanent
+   suspension. Verify worker exit separately if it matters. An auditor that
+   finds the task already finished reports the historical loop without reopening
+   or re-blocking it.
+
 ## Semantic review cases
 
 These are synthetic decision examples, not scheduler tests or proof that a
@@ -77,6 +107,12 @@ particular platform implements a human-only state.
 | Human feedback changes the candidate after handoff | Reverify the changed candidate under the existing contract; the new review is not an unchanged loop. |
 | A later run finds the task already waiting on a recorded human decision | Preserve that state; do not re-block or restart it. |
 | A proposal-only auditor sees one unexpected active claim | Report evidence and uncertainty; apply its separate intervention rules, not an automatic stop. |
+| An unchanged human hold is automatically rewritten, promoted and claimed across distinct runs | Corroborate the route and missing decision; preserve evidence and seek an authorized durable hold, not another unchanged retry. |
+| An operator unblocks after new revision feedback | Reverify the changed candidate; do not count this as an unchanged automatic loop. |
+| A rewrite drops a post-approval acceptance condition | Report potential scope drift against the approved specification; do not treat the rewrite as new authority. |
+| A task grants publication permission but the tool requires attended execution-time approval | Preserve the blocked handoff; automatic rewording or redispatch does not supply the missing approval. |
+| A hold acknowledgement clears the claim while its worker still runs | Report state and process liveness separately; do not infer exit or kill the worker. |
+| The exact task is now completed after an earlier escalation loop | Report historical findings only; do not reopen or block completed work. |
 
 ## Provenance and limits
 

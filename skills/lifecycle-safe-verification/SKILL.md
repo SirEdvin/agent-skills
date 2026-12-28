@@ -4,7 +4,7 @@ description: Use when planning deadline-safe delivery, verifying human-review ro
 license: MIT
 compatibility: The disposable regression fixture requires Python 3.12 or newer and Git.
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
 ---
 
 # Lifecycle-safe verification
@@ -31,6 +31,8 @@ not permit reducing acceptance gates, increasing shared budgets or completing ea
 For human-only acceptance, follow [review routing](references/review-routing.md)
 before scheduling or handing off. Verify who can claim the next state; a review
 label or omitted reviewer is not proof that automation will wait for a person.
+Apply the same check to a blocked or escalated human hold: trace automatic triage
+and re-promotion, not only the first acknowledged state.
 
 1. Establish exact identity: task/record ID, board or namespace, profile/account,
    repository and expected state. Do not rely on a tool's implicit current task after
